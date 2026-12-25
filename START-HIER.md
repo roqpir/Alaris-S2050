@@ -1,23 +1,17 @@
-# Alaris macOS Scan Tool – Version 0.13
+# S2050 Scan 0.14.0
 
-1. App beenden, S2050 Scan.app nach Programme ziehen und die bisherige Version ersetzen.
-2. App öffnen, Scanner verbinden und Papierstapel einlegen.
-3. Auflösung und Farbmodus wählen; „Scan starten“ anklicken und PDF-Speicherort festlegen.
+1. Eine laufende ältere Version beenden. „S2050 Scan.app“ nach „Programme“ ziehen und öffnen.
+2. Den Alaris S2050 per USB verbinden, andere Scanprogramme schließen und bis zu 100 A4-Blätter einlegen.
+3. Für Briefe „Dokument“ wählen, „Scan starten“ drücken und den Zielort festlegen. Der Scan endet bei leerem Einzug. Nur die Vorderseite wird erfasst.
 
-Neu:
-- Papierhintergrund aufhellen: neutralen grauen Papierhintergrund auf Weiß korrigieren.
-- Schwarzen Scanrand entfernen: erkannte schmale schwarze Randstreifen weiß füllen.
-- Button: Scan starten.
+Ohne Scanner kannst du über „PDF laden …“ ein PDF ansehen. Über das Fragezeichen findest du die Einrichtungshilfe.
 
-Beide Korrekturen sind bereits aktiviert und separat abschaltbar. Für Fotos, sehr helle graue Gestaltung oder randfüllende Vorlagen die entsprechende Option ausschalten. Die Seitengröße bleibt erhalten. Die Original-Rohdaten werden nicht verändert.
+Die App merkt sich deine Einstellungen. Beim Profil „Foto“ sind Papieraufhellung und Randentfernung ausgeschaltet. Die Speicheranzeige bezieht sich auf Rohbild und TIFF pro Seite. Das PDF braucht zusätzlichen Platz.
 
-Weiterhin:150/300/600 dpi; Farbe/Graustufen/Schwarzweiß; A4-Vorderseite; automatisches Stapelende bei leerem Einzug; ein gemeinsames PDF. Kein Duplex/OCR. Maximal100 Seiten.
+Bei einem Abbruch mit Esc bleiben fertige Seiten nach Möglichkeit als Teil-PDF erhalten. „Im Finder zeigen“ führt zur Datei. Die Arbeitsdaten enthalten Dokumentinhalte und bleiben auf dem Mac, bis du sie selbst entfernst.
 
-Fertige Seiten bleiben bei Fehler oder Abbruch als Teil-PDF erhalten. Protokoll und TIFF-Arbeitsdateien:
-~/Library/Application Support/S2050 Scan/Scans/
+    ~/Library/Application Support/S2050 Scan/Scans/
 
-Korrektur an fünf lokal vorhandenen Rohscans geprüft, zusätzlich Softwaretests für alle Auflösungen, Farben, Schrift und Fehlerfälle. Die interaktive neue Oberfläche ist noch nicht geprüft.
+Experimentelle, lokal signierte App ohne Notarisierung. Für Version 0.14.0 wurden Softwaretests ohne angeschlossenen Scanner durchgeführt.
 
-Die App ist ad-hoc signiert, nicht notarisiert. Falls macOS den Start blockiert: Rechtsklick → Öffnen; gegebenenfalls Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen.
-
-Quellcode und vollständige Beschreibung liegen in source/.
+[Handbuch und Quellcode](https://github.com/roqpir/Alaris-S2050)

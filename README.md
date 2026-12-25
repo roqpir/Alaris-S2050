@@ -1,53 +1,63 @@
-# S2050 Scan
+<div align="center">
+  <img src="source/app/AppIcon.png" width="94" alt="">
+  <h1>S2050 Scan</h1>
+  <p><strong>Vom Papierstapel zum PDF auf dem Mac.</strong><br>
+  Für den Kodak Alaris S2050 über USB · macOS 14+ · Apple Silicon und Intel</p>
+  <p><a href="https://github.com/roqpir/Alaris-S2050/releases/download/v0.14.0/S2050-Scan-0.14.0-macOS.zip"><strong>↓ Mac-App herunterladen · v0.14.0</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/roqpir/Alaris-S2050/releases/tag/v0.14.0">Versionshinweise</a> &nbsp; · &nbsp;
+  <a href="source/README.md">Handbuch</a></p>
+  <img src="docs/scan.png" width="792" alt="S2050 Scan im hellen Modus mit dem Profil Schnell und der integrierten Kurzanleitung">
+</div>
 
-Native macOS-App für den Kodak Alaris S2050 über USB. Intel und Apple Silicon, macOS 14 oder neuer. Kein Image-Capture- oder TWAIN-Treiber: die App spricht das Gerät direkt an und speichert ein PDF.
+S2050 Scan fasst bis zu **100 A4-Vorderseiten** in einem PDF zusammen. Die App spricht den Scanner direkt per USB an und verarbeitet die Bilder lokal. Du brauchst weder ein Konto noch eine zusätzliche Scannerbibliothek.
 
-**Version 0.13.0.** Die App ist ad-hoc signiert und nicht notarisiert.
+> **Entwicklungsstand** · Unabhängiges, experimentelles Projekt. Der Stapelscan wurde mit v0.11 am Gerät bestätigt. Für v0.14.0 wurden Softwaretests mit simulierten Übertragungen und lokalen PDFs durchgeführt. Ein neuer Gerätetest steht aus, insbesondere für Farbe und 300/600 dpi. Duplex und Texterkennung sind derzeit nicht verfügbar.
 
-## Installieren
+## In drei Schritten zum ersten PDF
 
-1. Das Release-Archiv öffnen und `S2050 Scan.app` nach Programme ziehen.
-2. Beim ersten Start: Rechtsklick auf die App, dann **Öffnen**. Falls macOS blockiert: Systemeinstellungen → Datenschutz & Sicherheit → **Dennoch öffnen**.
-3. Scanner per USB verbinden, andere Scanprogramme schließen, Papier einlegen.
+1. **Installieren.** Das [Release-ZIP](https://github.com/roqpir/Alaris-S2050/releases/latest) entpacken und „S2050 Scan.app“ nach „Programme“ ziehen. Die App ist lokal signiert und nicht notarisiert. Falls macOS den Start blockiert, prüfe die Herkunft, bevor du die App unter „Datenschutz & Sicherheit“ freigibst.
+2. **Verbinden.** S2050 einschalten, per USB anschließen und andere Scanprogramme schließen. A4-Blätter einlegen und ein Profil wählen. Für Briefe empfiehlt sich „Dokument“.
+3. **Scannen.** „Scan starten“ drücken, Dateinamen und Ziel wählen. Sobald der Einzug leer ist, erstellt die App das PDF. In der Vorschau kannst du die Seiten durchblättern.
 
-## Scannen
+**Gerade kein Scanner zur Hand?** Über „PDF laden …“ kannst du ein vorhandenes PDF ansehen. Die Datei bleibt unverändert. Das Fragezeichen öffnet die Einrichtungshilfe.
 
-1. Auflösung wählen: 150, 300 oder 600 dpi. Standard ist 150 dpi.
-2. Farbmodus wählen: Graustufen, Farbe oder Schwarzweiß. Standard ist Graustufen.
-3. **Scan starten** anklicken und Speicherort für das PDF festlegen.
+## Welche Einstellung passt?
 
-Der Einzug läuft seitenweise, nur die Vorderseite, A4. Der Stapel endet beim ersten leeren Einzug. Es gibt keine Nachlegepause. Höchstens 100 Seiten, ein gemeinsames PDF. Kein Duplex und kein OCR.
+| Profil | Auflösung | Modus | Geeignet für |
+| --- | ---: | --- | --- |
+| Schnell | 150 dpi | Graustufen | Alltag und große Stapel |
+| Dokument | 300 dpi | Graustufen | Briefe und Rechnungen |
+| Farbe | 300 dpi | Farbe | Markierungen und Diagramme |
+| Foto | 600 dpi | Farbe | Detailreiche A4-Vorlagen ohne Bildkorrekturen |
+| Text · Schwarzweiß | 300 dpi | 1 Bit | Kontrastreiche Textseiten |
 
-**Papierhintergrund aufhellen** und **Schwarzen Scanrand entfernen** sind eingeschaltet und getrennt abschaltbar. Für Fotos, sehr helles graues Layout oder randfüllende schwarze Flächen die passende Option ausschalten. Die Seitengröße bleibt erhalten.
+Die App merkt sich deine letzte Auswahl. Wenn du eine eigene Kombination einstellst, kannst du sie nach einem Profilwechsel über „Eigene Einstellungen“ wieder abrufen. Optional öffnet die App erfolgreich gespeicherte PDFs automatisch.
 
-Bei Abbruch oder Fehler bleiben fertige Seiten als Teil-PDF erhalten. Protokoll und TIFF-Arbeitsdateien:
+<img src="docs/foto.png" width="792" alt="Dunkler Modus mit Profil Foto, deaktivierten Bildkorrekturen und 209 MB geschätzten Arbeitsdateien pro Seite">
+
+**Warum zeigt „Foto“ 209 MB an?** Das ist der geschätzte Platz für Rohdaten und TIFF pro A4-Seite. Das PDF kommt hinzu. Bei 600 dpi in Farbe spart die neue TIFF-Verarbeitung eine zusätzliche Bildkopie von rund 104 MB im Arbeitsspeicher. Die Datei auf der Festplatte bleibt in voller Auflösung erhalten.
+
+## Abbrechen und Seiten wiederfinden
+
+Mit **Esc** kannst du den Scan abbrechen. Die App versucht, vollständig geschriebene Seiten als Teil-PDF zu sichern. Die gewählte Zieldatei bleibt dabei unverändert. Sobald die fertige Datei zum Ziel kopiert wird, ist der Abbruch deaktiviert.
+
+„Im Finder zeigen“ führt zum Ergebnis oder Arbeitsordner. Die App behält Rohbilder, TIFFs, PDF-Arbeitskopien und Protokolle lokal. Sie können vertrauliche Dokumente enthalten und werden nicht automatisch gelöscht.
 
 ```text
 ~/Library/Application Support/S2050 Scan/Scans/
 ```
 
-## Terminal
+## Selbst bauen und testen
 
-Im Ordner `source`:
-
-```sh
-./bin/s2050-probe --scan-stack "$HOME/Desktop/S2050-$(date +%Y%m%d-%H%M%S)" --dpi 300 --mode color
-```
-
-`--dpi 150|300|600`, `--mode gray|color|bw`. Dokumentkorrektur: `--paper-cleanup on|off` und `--edge-cleanup on|off`.
-
-## Bauen
+Mit den Xcode Command Line Tools auf einem Mac mit grafischer Sitzung. Die Tests benötigen keinen Scanner.
 
 ```sh
 cd source
 sh test.sh
 sh build-app.sh
+app="dist/S2050 Scan.app/Contents/MacOS/S2050Scan"
+"$app" --self-test
+"$app" --ui-test
 ```
 
-Xcode Command Line Tools genügen. Zur Laufzeit wird keine Kodak-Bibliothek geladen.
-
-## Protokoll
-
-USB-ID `29cc:1019`, drei Bulk-Paare. Ablauf, Versionshistorie und Hardwareläufe stehen in [source/PROTOKOLL.md](source/PROTOKOLL.md). Die Bedienung im Detail steht in [source/README.md](source/README.md).
-
-Disassembly und originale Ressourcenausschnitte aus dem Kodak-Linux-Treiber liegen nur lokal und sind nicht in diesem Repository.
+[Terminal und Optionen](source/README.md#terminal) · [USB-Protokoll und Hardwaretests](source/PROTOKOLL.md) · [MIT-Lizenz](LICENSE)

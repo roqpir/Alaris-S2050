@@ -190,12 +190,12 @@ int main(int argc,char **argv) {
         puts("Scan options: --dpi 150|300|600 --mode gray|color|bw (defaults:150,gray).");
         puts("Document finishing: --paper-cleanup on|off --edge-cleanup on|off (defaults:on,on).");
         puts("--scan-one NEW_DIRECTORY: one A4 sheet, TIFF + PDF, front side.");
-        puts("--scan-stack NEW_DIRECTORY: loaded stack to one PDF; ends on empty feeder, no reload wait. Maximum100 pages."); return 0;
+        puts("--scan-stack NEW_DIRECTORY: loaded stack to one PDF; ends on empty feeder, no reload wait. Maximum 100 pages."); return 0;
     }
     if (argc>1 && !open_interface && !query) {
         fprintf(stderr,"Usage: %s [--open | --inquiry | --session-inquiry | --session-config | --scan-one NEW_DIRECTORY | --scan-stack NEW_DIRECTORY]\n",argv[0]); return 2;
     }
-    puts("Alaris S2050 USB prototype v0.13 — experimental, not an ICA scanner driver");
+    puts("Alaris S2050 USB prototype v0.14.0 — experimental, not an ICA scanner driver");
     if (query>=4) {
         if (!*scan_directory || strlen(scan_directory)>PATH_MAX-64 || mkdir(scan_directory,0700)) {
             perror("Create new scan directory (must not already exist)"); return 1;
@@ -217,6 +217,7 @@ int main(int argc,char **argv) {
         while ((service=IOIteratorNext(iter))) { count++; IOObjectRelease(service); }
         IOIteratorReset(iter);
         if (count!=1) {
+            if (query>=4) puts(count?"SCAN_MULTIPLE":"SCAN_MISSING");
             fprintf(stderr,"INQUIRY requires exactly one S2050; found %u.\n",count);
             IOObjectRelease(iter); return 1;
         }

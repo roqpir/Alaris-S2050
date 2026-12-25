@@ -14,7 +14,7 @@ static int scan_stack(IOUSBInterfaceInterface300 **intf,UInt8 in,UInt8 out,unsig
             printf("STACK_COMPLETE %u\n",scan_pages_saved); return 0;
         }
         if (paper!=1) { puts("Unexpected paper sensor value; stack stopped."); return 1; }
-        if (scan_pages_saved==SCAN_STACK_LIMIT) { puts("Stack limit of100 pages reached; remaining paper not scanned."); return 1; }
+        if (scan_pages_saved==SCAN_STACK_LIMIT) { puts("STACK_LIMIT Stack limit of 100 pages reached; remaining paper not scanned."); return 1; }
         char page[PATH_MAX];
         int n=snprintf(page,sizeof(page),"%s/page-%03u",root,scan_pages_saved+1);
         if (n<0 || (size_t)n>=sizeof(page) || mkdir(page,0700)) { perror("Create page directory"); return 1; }
@@ -25,7 +25,7 @@ static int scan_stack(IOUSBInterfaceInterface300 **intf,UInt8 in,UInt8 out,unsig
         /* Retain a complete TIFF even if USB cleanup subsequently fails. */
         char tiff[PATH_MAX]; struct stat st;
         n=snprintf(tiff,sizeof(tiff),"%s/scan.tiff",page);
-        if (n>0 && (size_t)n<sizeof(tiff) && !lstat(tiff,&st) && S_ISREG(st.st_mode) && st.st_size>0) {
+        if (scan_tiff_complete && n>0 && (size_t)n<sizeof(tiff) && !lstat(tiff,&st) && S_ISREG(st.st_mode) && st.st_size>0) {
             scan_pages_saved++;
             printf("PAGE_SAVED %u\n",scan_pages_saved);
         } else if (!failed) failed=1;
@@ -45,8 +45,9 @@ static int scan_export_pdf(int stack,int incomplete) {
         pages[i]=paths[i];
     }
     /* A failed single-page scan may have no complete TIFF. */
-    if (!stack && access(pages[0],R_OK)) return incomplete?0:1;
+    if (!stack && (!scan_tiff_complete || access(pages[0],R_OK))) return incomplete?0:1;
     int n=snprintf(output,sizeof(output),"%s/%s",scan_directory,incomplete?"scan-partial.pdf":"scan.pdf");
     if (n<0 || (size_t)n>=sizeof(output)) return 1;
+    printf("PDF_START %u\n",count);
     return pdf_from_tiffs(output,pages,count);
 }

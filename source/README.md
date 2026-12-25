@@ -1,6 +1,10 @@
-# Alaris macOS Scan Tool 0.13
+# Alaris macOS Scan Tool 0.14.0
 
 Kleine native macOS-App für den Alaris S2050 per USB. Intel und Apple Silicon, macOS 14 oder neuer. Einzelseitenscan (v0.10), Stapelbetrieb und PDF-Erstellung (v0.11) wurden vom Nutzer am Gerät bestätigt. Version 0.12 ergänzt DPI-Auswahl und Farbmodi. Version 0.13 ergänzt lokale Papieraufhellung und Randerkennung sowie den Button „Scan starten“. Noch kein ICA-/TWAIN-Treiber.
+
+Version 0.13.1 prüft die Seitenzahl vor dem Speichern und zählt nur vollständig geschriebene TIFFs. Bei einem Abbruch per Taste „Esc“ oder Schaltfläche bleibt die Zieldatei unverändert. Während die App das fertige PDF im Hintergrund an den Zielort kopiert, ist kein Abbruch mehr möglich. Beim Beenden wartet die App auf diesen Schritt.
+
+Version 0.14.0 ergänzt fünf [Profile](../README.md#welche-einstellung-passt), die letzte eigene Kombination, eine Einrichtungshilfe und eine PDF-Vorschau. „PDF laden …“ zeigt vorhandene PDFs ohne Scan an. Erfolgreich gespeicherte PDFs lassen sich automatisch öffnen. Die Arbeitsdateischätzung berücksichtigt Rohbild und TIFF. Die Bildkorrektur verwendet den Transferpuffer nach dem Speichern der Rohdaten weiter.
 
 ## App verwenden
 
@@ -8,7 +12,7 @@ Kleine native macOS-App für den Alaris S2050 per USB. Intel und Apple Silicon, 
 2. Einen Stapel mit gewöhnlichen A4-Blättern einlegen. Andere Scannerprogramme schließen.
 3. Auflösung (150, 300 oder 600 dpi) und Farbmodus (Graustufen, Farbe oder Schwarzweiß) wählen. Danach „Scan starten“ anklicken, Dateinamen und Speicherort festlegen.
 4. Der Scanner verarbeitet die Seiten nacheinander. Beim ersten leeren Einzug endet der Vorgang automatisch. Es gibt keine Nachlegepause.
-5. Das gemeinsame PDF liegt am gewählten Speicherort. „PDF öffnen“ und „Ordner anzeigen“ führen direkt zum Ergebnis.
+5. Das gemeinsame PDF liegt am gewählten Speicherort. „PDF öffnen“ und „Im Finder zeigen“ führen direkt zum Ergebnis.
 
 Aktuell: Vorderseite, feste A4-Näherung. Standard bleibt Graustufen mit 150 dpi. 300 und 600 dpi sind auswählbar. Farbe wird als 24-Bit-RGB angefordert; Schwarzweiß wird aus einem Graustufenscan mit festem Schwellwert 128 in echte 1-Bit-TIFF-Bilddaten umgewandelt. 600 dpi erzeugt deutlich größere Arbeitsdateien, insbesondere bei Farbe. Kein Duplex oder OCR. Höchstens 100 Seiten pro Vorgang; bei weiter gefülltem Einzug wird die Grenze ausdrücklich als unvollständiger Auftrag gemeldet. Eine aktive Sitzung verhindert weitere Starts in derselben App. „Abbrechen“ und Beenden der App fordern Aufräumen an; ein laufender USB-Aufruf kann noch bis zu zehn Sekunden dauern.
 
@@ -34,13 +38,13 @@ Arbeitsdateien, TIFF-Seiten und Protokoll bleiben hier:
 ~/Library/Application Support/S2050 Scan/Scans/<Vorgangs-ID>/
 ```
 
-„Protokoll öffnen“ öffnet das Protokoll des letzten Vorgangs. Bei fehlgeschlagenem Scan öffnet „Ordner anzeigen“ die erhaltene Arbeitskopie bzw. den Vorgangsordner. Arbeitsdaten werden nicht automatisch gelöscht; sie können Dokumentinhalte enthalten.
+„Protokoll“ öffnet das Protokoll des letzten Vorgangs. Bei fehlgeschlagenem Scan öffnet „Im Finder zeigen“ die erhaltene Arbeitskopie bzw. den Vorgangsordner. Arbeitsdaten werden nicht automatisch gelöscht; sie können Dokumentinhalte enthalten.
 
 ## Ablauf und Nachweisgrenzen
 
 Stapelbetrieb wiederholt den funktionierenden Einzelseitenablauf innerhalb einer USB-/Ressourcensitzung. Nach jeder Seite folgen STOP/END sowie die vollständige Wiederherstellung der ursprünglichen Konfiguration. Danach wird der Papiersensor geprüft: leer beendet den Auftrag sofort. Es wird nicht auf neue Blätter gewartet. Diese Variante kann langsamer sein als ein durchgehender Hersteller-Stapelscan. Während des Vorgangs keine Blätter nachlegen.
 
-Der Nutzer hat v0.11 mit Stapel/PDF als funktionierend bestätigt. Farbe sowie 300/600 dpi sind in v0.12 implementiert, aber noch nicht am echten Gerät bestätigt. Softwaretests bestehen: die bisherigen 22 Scanprotokollfälle plus acht weitere vollständige simulierte A4-Transfers für alle neun Auflösungs-/Farbmodus-Kombinationen; 11 Stapelfälle; TIFF/PDF-Dekodierung mit Kanalreihenfolge, Schwarzweiß-Polarität, Schwellwertgrenze, nicht durch acht teilbaren Zeilenbreiten und identischer physischer PDF-Seitengröße. Ungültige Optionen und nicht unterstützte Bildlayouts werden abgewiesen. App-Selbsttest, Universal-Build (x86_64/arm64) und Codesign-Prüfung erfolgreich. Eine interaktive Prüfung der neuen Oberfläche war in der Entwicklungsumgebung nicht möglich.
+Der Nutzer hat v0.11 mit Stapel/PDF als funktionierend bestätigt. Farbe sowie 300/600 dpi sind in v0.12 implementiert, aber noch nicht am echten Gerät bestätigt. Softwaretests bestehen: die bisherigen 22 Scanprotokollfälle plus acht weitere vollständige simulierte A4-Transfers für alle neun Auflösungs-/Farbmodus-Kombinationen; 12 Stapelfälle; TIFF/PDF-Dekodierung mit Kanalreihenfolge, Schwarzweiß-Polarität, Schwellwertgrenze, nicht durch acht teilbaren Zeilenbreiten und identischer physischer PDF-Seitengröße. Ungültige Optionen und nicht unterstützte Bildlayouts werden abgewiesen. App-Selbsttest, Universal-Build (x86_64/arm64) und Codesign-Prüfung erfolgreich. Der UI-Test prüft Profile, gespeicherte Optionen und das Blättern in einer zweiseitigen PDF-Datei. Ein Hardwaretest von v0.14.0 steht aus.
 
 Die USB-Blockaushandlung bleibt unverändert. Das vollständige Bild darf jetzt bis zu 128 MiB umfassen; damit passen auch unkomprimierte A4-RGB-Bilder bei 600 dpi. Nach Erhalt des Headers ist die Datenphase auf 120 Sekunden begrenzt. Kompression, mehrteilige Bildheader, unbekannte Zeilenabstände und abweichende DPI werden nicht erraten; Diagnose-Rohdaten bleiben erhalten.
 
@@ -60,6 +64,7 @@ Ergebnis: scan.pdf im neuen Ausgabeordner; einzelne TIFF-Dateien in page-001, pa
 sh test.sh
 sh build-app.sh
 "dist/S2050 Scan.app/Contents/MacOS/S2050Scan" --self-test
+"dist/S2050 Scan.app/Contents/MacOS/S2050Scan" --ui-test
 ```
 
 Xcode Command Line Tools/macOS-SDK erforderlich. Keine Herstellerbibliothek zur Laufzeit. Die App enthält das Hilfsprogramm selbst, benötigt weder Homebrew noch Python. PDF-Erstellung nutzt CoreGraphics/ImageIO, Oberfläche AppKit. Scaninterface 14, USB-ID 29cc:1019. Keine Firmware-/Kalibrierungsbefehle, keine automatischen Resets. Weitere Protokollbelege und Entwicklungshistorie: PROTOKOLL.md und evidence/.

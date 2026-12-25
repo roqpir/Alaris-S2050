@@ -34,6 +34,11 @@ int main(void) {
     assert(pdf_from_tiffs(pdf,missing,1) && access(pdf,F_OK));
     assert(pdf_from_tiffs(pdf,pages,0) && access(pdf,F_OK));
     char single[PATH_MAX];snprintf(single,sizeof(single),"%s/page-001",root);scan_directory=single;
+    scan_tiff_complete=0;
+    assert(!scan_export_pdf(0,1));
+    snprintf(pdf,sizeof(pdf),"%s/page-001/scan-partial.pdf",root);
+    assert(access(pdf,F_OK));
+    scan_tiff_complete=1;
     assert(!scan_export_pdf(0,0));
     snprintf(pdf,sizeof(pdf),"%s/page-001/scan.pdf",root);
     url=CFURLCreateFromFileSystemRepresentation(NULL,(UInt8 *)pdf,strlen(pdf),false);doc=CGPDFDocumentCreateWithURL(url);

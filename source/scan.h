@@ -130,24 +130,32 @@ static int scan_exchange(ScanTransport *s, unsigned tag, unsigned opcode,
     return scan_status(s,status,n,tag);
 }
 
-static int scan_save(const char *name, const void *bytes, size_t size) {
+static int scan_write_all(int fd,const unsigned char *p,size_t size) {
+    size_t used=0;
+    while (used<size) {
+        ssize_t count=write(fd,p+used,size-used);
+        if (count<0 && errno==EINTR) continue;
+        if (count<=0) { perror("Saving scan data"); return 1; }
+        used+=(size_t)count;
+    }
+    return 0;
+}
+static int scan_save_parts(const char *name,const void *header,size_t prefix,const void *bytes,size_t size) {
     char path[PATH_MAX];
     int n=snprintf(path,sizeof(path),"%s/%s",scan_directory,name);
     if (n<0 || (size_t)n>=sizeof(path)) return 1;
     int fd=open(path,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
     if (fd<0) { perror(path); return 1; }
-    const unsigned char *p=bytes; size_t used=0; int failed=0;
-    while (used<size) {
-        ssize_t count=write(fd,p+used,size-used);
-        if (count<0 && errno==EINTR) continue;
-        if (count<=0) { perror("Saving scan data"); failed=1; break; }
-        used+=(size_t)count;
-    }
+    int failed=scan_write_all(fd,header,prefix) || scan_write_all(fd,bytes,size);
     if (fsync(fd)) failed=1;
     if (close(fd)) failed=1;
-    if (!failed) printf("Saved: %s (%zu bytes)\n",path,size);
+    if (!failed) printf("Saved: %s (%zu bytes)\n",path,prefix+size);
     else fprintf(stderr,"Incomplete file: %s\n",path);
     return failed;
+}
+
+static int scan_save(const char *name,const void *bytes,size_t size) {
+    return scan_save_parts(name,NULL,0,bytes,size);
 }
 
 static void scan_settings(const unsigned char original[757], unsigned char config[757],
@@ -189,7 +197,10 @@ static void scan_settings(const unsigned char original[757], unsigned char confi
 
 static void le16(unsigned char *p, unsigned n) { p[0]=(unsigned char)n; p[1]=(unsigned char)(n>>8); }
 static void le32(unsigned char *p, uint32_t n) { le16(p,n); le16(p+2,n>>16); }
-static int scan_tiff(const unsigned char header[213], const unsigned char *pixels, unsigned size) {
+/* A nonempty file alone does not prove that write, fsync and close succeeded. */
+static int scan_tiff_complete;
+static int scan_tiff(const unsigned char header[213], unsigned char *pixels, unsigned size) {
+    scan_tiff_complete=0;
     /* ImageHeader dimensions are in 1/1200 inch (also used by the vendor's
      * JPEG header construction). Reject any ambiguous stride or chunk layout. */
     unsigned x=be16(header+9),y=be16(header+11);
@@ -210,8 +221,7 @@ static int scan_tiff(const unsigned char header[213], const unsigned char *pixel
     unsigned output_size=bits==1?((width+7)/8)*height:size;
     enum { TAGS=13, BASE=8+2+TAGS*12+4 };
     unsigned prefix=BASE+16+(samples==3?6:0);
-    unsigned char *tiff=calloc(1,prefix+output_size);
-    if (!tiff) return 1;
+    unsigned char tiff[BASE+16+6]={0};
     tiff[0]='I'; tiff[1]='I'; le16(tiff+2,42); le32(tiff+4,8); le16(tiff+8,TAGS);
     const uint32_t tags[TAGS][4]={
         {256,4,1,width},{257,4,1,height},{258,3,samples,samples==3?BASE+16:bits},{259,3,1,1},
@@ -225,24 +235,25 @@ static int scan_tiff(const unsigned char header[213], const unsigned char *pixel
     le32(tiff+BASE,x); le32(tiff+BASE+4,1);
     le32(tiff+BASE+8,y); le32(tiff+BASE+12,1);
     if (samples==3) for (unsigned c=0;c<3;c++) le16(tiff+BASE+16+2*c,8);
+    /* The original is already on disk. Reuse the transfer buffer for finishing.
+     * Each packed byte is written only after all of its source pixels were read. */
+    cleanup_apply(pixels,width,height,samples,x,scan_paper_cleanup,scan_edge_cleanup);
     if (bits==1) {
-        unsigned char *finished=malloc(size);
-        if (!finished) { free(tiff);return 1; }
-        memcpy(finished,pixels,size);
-        cleanup_apply(finished,width,height,samples,x,scan_paper_cleanup,scan_edge_cleanup);
-        /* TIFF defaults to MSB-first, BlackIsZero. Each row is byte-aligned. */
-        unsigned stride=(width+7)/8;
-        for (unsigned row=0;row<height;row++) for (unsigned col=0;col<width;col++)
-            if (finished[row*width+col]>=128) tiff[prefix+row*stride+col/8]|=(unsigned char)(0x80u>>(col%8));
-        free(finished);
-    } else {
-        memcpy(tiff+prefix,pixels,size);
-        cleanup_apply(tiff+prefix,width,height,samples,x,scan_paper_cleanup,scan_edge_cleanup);
+        unsigned dest=0;
+        for (unsigned row=0;row<height;row++) for (unsigned col=0;col<width;col+=8) {
+            unsigned char packed=0;
+            for (unsigned bit=0;bit<8 && col+bit<width;bit++)
+                if (pixels[row*width+col+bit]>=128) packed|=(unsigned char)(0x80u>>bit);
+            pixels[dest++]=packed;
+        }
     }
-    int failed=scan_save("scan.tiff",tiff,prefix+output_size); free(tiff); return failed;
+    int failed=scan_save_parts("scan.tiff",tiff,prefix,pixels,output_size);
+    scan_tiff_complete=!failed;
+    return failed;
 }
 
 static int scan_one(IOUSBInterfaceInterface300 **intf, UInt8 in, UInt8 out, unsigned version) {
+    scan_tiff_complete=0;
     if (!scan_dpi_valid(scan_dpi) || scan_mode<SCAN_GRAY || scan_mode>SCAN_BW) return 1;
     if (version!=14) { puts("First scan test requires interface version 14; no settings written."); return 1; }
     ScanTransport s={intf,in,out,1};
