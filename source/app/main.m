@@ -3,11 +3,14 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #import "Example.h"
+#import "Export.h"
+#import "ExportTests.h"
 
 @interface ScanApp : NSObject <NSApplicationDelegate, NSWindowDelegate>
 @property NSWindow *window;
 @property NSUserDefaults *defaults;
-@property NSPopUpButton *profile;
+@property NSPopUpButton *profile, *naming;
+@property NSButton *ocr, *skipBlank, *compact, *exportButton;
 @property NSButton *autoOpen, *importButton, *previous, *next;
 @property NSTextField *estimate, *counter;
 @property PDFView *preview;
@@ -54,7 +57,7 @@
     return item;
 }
 - (void)buildWindow {
-    self.window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,792,590)
+    self.window=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,792,688)
         styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable
         backing:NSBackingStoreBuffered defer:NO];
     self.window.title=@"S2050 Scan"; self.window.delegate=self;
@@ -64,33 +67,41 @@
     base.fillColor=NSColor.windowBackgroundColor;
     [self.window.contentView addSubview:base];
     NSBox *background=[NSBox new]; background.boxType=NSBoxCustom;
-    background.frame=NSMakeRect(350,0,442,590); background.borderWidth=0;
+    background.frame=NSMakeRect(350,0,442,688); background.borderWidth=0;
     background.fillColor=NSColor.controlBackgroundColor;
     [self.window.contentView addSubview:background];
     NSImageView *icon=[NSImageView imageViewWithImage:NSApp.applicationIconImage];
-    icon.frame=NSMakeRect(20,514,54,54); [self.window.contentView addSubview:icon];
-    NSTextField *title=[self label:@"S2050 Scan" frame:NSMakeRect(81,536,164,29) size:22];
+    icon.frame=NSMakeRect(20,612,54,54); [self.window.contentView addSubview:icon];
+    NSTextField *title=[self label:@"S2050 Scan" frame:NSMakeRect(81,634,164,29) size:22];
     title.font=[NSFont systemFontOfSize:22 weight:NSFontWeightBold];
-    [self label:@"A4  ·  Vorderseite  ·  PDF" frame:NSMakeRect(82,514,205,20) size:12].textColor=NSColor.secondaryLabelColor;
-    NSButton *help=[self button:@"Hilfe" frame:NSMakeRect(270,531,55,26) action:@selector(help:)];
+    [self label:@"A4  ·  Vorderseite  ·  PDF" frame:NSMakeRect(82,612,205,20) size:12].textColor=NSColor.secondaryLabelColor;
+    NSButton *help=[self button:@"Hilfe" frame:NSMakeRect(270,629,55,26) action:@selector(help:)];
     help.bezelStyle=NSBezelStyleHelpButton; help.title=@""; help.toolTip=@"Einrichtung und Arbeitsdateien";
-    [self heading:@"Scanprofil" x:26 y:466];
-    self.profile=[self choice:@[@"Schnell",@"Dokument",@"Farbe",@"Foto",@"Text · Schwarzweiß",@"Eigene Einstellungen"] y:464];
+    [self heading:@"Scanprofil" x:26 y:564];
+    self.profile=[self choice:@[@"Schnell",@"Dokument",@"Farbe",@"Foto",@"Text · Schwarzweiß",@"Eigene Einstellungen"] y:562];
     self.profile.action=@selector(applyProfile:);
-    [self label:@"Auflösung" frame:NSMakeRect(26,422,100,21) size:13];
-    self.dpiChoice=[self choice:@[@"150 dpi",@"300 dpi",@"600 dpi"] y:419];
+    [self label:@"Auflösung" frame:NSMakeRect(26,520,100,21) size:13];
+    self.dpiChoice=[self choice:@[@"150 dpi",@"300 dpi",@"600 dpi"] y:517];
     for (NSInteger i=0;i<3;i++) [self.dpiChoice itemAtIndex:i].tag=[@[@150,@300,@600][i] integerValue];
-    [self label:@"Farbmodus" frame:NSMakeRect(26,385,100,21) size:13];
-    self.modeChoice=[self choice:@[@"Graustufen",@"Farbe",@"Schwarzweiß"] y:382];
+    [self label:@"Farbmodus" frame:NSMakeRect(26,483,100,21) size:13];
+    self.modeChoice=[self choice:@[@"Graustufen",@"Farbe",@"Schwarzweiß"] y:480];
     for (NSInteger i=0;i<3;i++) [self.modeChoice itemAtIndex:i].representedObject=@[@"gray",@"color",@"bw"][i];
-    self.estimate=[self label:@"" frame:NSMakeRect(26,352,306,19) size:12];
+    self.estimate=[self label:@"" frame:NSMakeRect(26,450,306,19) size:12];
     self.estimate.toolTip=@"Schätzung für Rohdaten und TIFF pro A4-Seite, ohne PDF und Protokoll.";
-    [self heading:@"Bildkorrektur" x:26 y:308];
-    self.paperCleanup=[self check:@"Papierhintergrund aufhellen" y:279];
+    [self heading:@"Bildkorrektur" x:26 y:406];
+    self.paperCleanup=[self check:@"Papierhintergrund aufhellen" y:377];
     self.paperCleanup.toolTip=@"Bei Fotos und hellgrauen Flächen ausschalten.";
-    self.edgeCleanup=[self check:@"Schwarzen Scanrand entfernen" y:251];
+    self.edgeCleanup=[self check:@"Schwarzen Scanrand entfernen" y:349];
     self.edgeCleanup.toolTip=@"Bei randfüllenden Vorlagen ausschalten.";
-    [self heading:@"Nach dem Scan" x:26 y:205];
+    [self heading:@"PDF-Ausgabe" x:26 y:312];
+    self.ocr=[self check:@"Text erkennen (OCR)" y:284];
+    self.ocr.toolTip=@"Lokale Texterkennung für Deutsch und Englisch. Für kleine Schrift 300 dpi wählen.";
+    self.skipBlank=[self check:@"Leere Seiten auslassen" y:257];
+    self.skipBlank.toolTip=@"Sehr helle Seiten können als leer gelten. Das vollständige Scan-PDF bleibt im Arbeitsordner.";
+    self.compact=[self check:@"PDF komprimieren" y:230];
+    self.compact.toolTip=@"Verlustbehaftete JPEG-Bilder mit ca. 200 dpi. Bei geladenen PDFs gehen interaktive Elemente verloren.";
+    [self label:@"Dateiname" frame:NSMakeRect(26,202,99,21) size:13];
+    self.naming=[self choice:@[@"Scan + Zeit",@"Datum + Profil + ID"] y:199];
     self.autoOpen=[self check:@"PDF automatisch öffnen" y:176];
     self.autoOpen.toolTip=@"Öffnet nur erfolgreich gespeicherte PDFs in der Standard-App.";
     self.statusLabel=[self label:@"Bereit für bis zu 100 Seiten." frame:NSMakeRect(26,87,300,75) size:13];
@@ -103,9 +114,12 @@
     self.cancelButton=[self button:@"Abbrechen" frame:NSMakeRect(216,22,110,42) action:@selector(cancel:)];
     self.cancelButton.controlSize=NSControlSizeLarge; self.cancelButton.keyEquivalent=@"\033";
     self.cancelButton.enabled=NO;
-    [self heading:@"Vorschau" x:374 y:544];
-    self.importButton=[self button:@"PDF laden …" frame:NSMakeRect(642,539,132,31) action:@selector(loadPDF:)];
-    self.preview=[[PDFView alloc] initWithFrame:NSMakeRect(374,112,394,411)];
+    [self heading:@"Vorschau" x:374 y:642];
+    self.importButton=[self button:@"PDF laden …" frame:NSMakeRect(642,637,132,31) action:@selector(loadPDF:)];
+    self.exportButton=[self button:@"Kopie sichern …" frame:NSMakeRect(493,637,147,31) action:@selector(exportCopy:)];
+    self.exportButton.enabled=NO;
+    self.exportButton.toolTip=@"PDF-Ausgabe auf ein geladenes Dokument anwenden.";
+    self.preview=[[PDFView alloc] initWithFrame:NSMakeRect(374,112,394,509)];
     self.preview.displayMode=kPDFDisplaySinglePage; self.preview.autoScales=YES;
     self.preview.backgroundColor=NSColor.windowBackgroundColor;
     [self.window.contentView addSubview:self.preview];
@@ -130,7 +144,7 @@
 - (void)help:(id)sender {
     (void)sender;
     NSAlert *alert=[NSAlert new]; alert.messageText=@"S2050 einrichten";
-    alert.informativeText=@"1. Scanner einschalten, per USB verbinden und andere Scanprogramme schließen.\n\n2. Bis zu 100 A4-Blätter einlegen. Nur die Vorderseite wird gescannt.\n\n3. Profil wählen, „Scan starten“ drücken und den Zielort bestimmen. Der Scan endet bei leerem Einzug.\n\nEsc bricht ab. Fertige Seiten bleiben nach Möglichkeit als Teil-PDF erhalten. Rohdaten, TIFFs und Protokolle bleiben lokal unter ~/Library/Application Support/S2050 Scan/Scans/.\n\nOhne Scanner kannst du über „PDF laden“ eine Datei ansehen.";
+    alert.informativeText=@"1. Scanner einschalten, per USB verbinden und andere Scanprogramme schließen.\n\n2. Bis zu 100 A4-Blätter einlegen. Nur die Vorderseite wird gescannt.\n\n3. Profil wählen, „Scan starten“ drücken und den Zielort bestimmen. Der Scan endet bei leerem Einzug.\n\nEsc bricht ab. Fertige Seiten bleiben nach Möglichkeit als Teil-PDF erhalten. Rohdaten, TIFFs und Protokolle bleiben lokal unter ~/Library/Application Support/S2050 Scan/Scans/.\n\nOhne Scanner kannst du über „PDF laden“ eine Datei ansehen und „Kopie sichern“ nutzen. OCR erkennt Deutsch und Englisch lokal. Komprimierung reduziert die Bildqualität.";
     [alert beginSheetModalForWindow:self.window completionHandler:nil];
 }
 - (NSArray *)profiles {
@@ -159,6 +173,10 @@
     NSArray *values=[self.defaults arrayForKey:@"options"];
     [self setOptions:values?:self.profiles.firstObject];
     self.autoOpen.state=[self.defaults boolForKey:@"openAfterSave"];
+    self.ocr.state=[self.defaults boolForKey:@"ocr"];
+    self.skipBlank.state=[self.defaults boolForKey:@"skipBlank"];
+    self.compact.state=[self.defaults boolForKey:@"compact"];
+    [self.naming selectItemAtIndex:[self.defaults objectForKey:@"profileName"]?[self.defaults boolForKey:@"profileName"]:1];
     [self settingsChanged:nil];
 }
 - (void)settingsChanged:(id)sender {
@@ -167,6 +185,10 @@
     NSUInteger index=[self.profiles indexOfObject:values];
     [self.profile selectItemAtIndex:index==NSNotFound?5:index];
     if (sender) {
+        [self.defaults setBool:self.ocr.state forKey:@"ocr"];
+        [self.defaults setBool:self.skipBlank.state forKey:@"skipBlank"];
+        [self.defaults setBool:self.compact.state forKey:@"compact"];
+        [self.defaults setBool:self.naming.indexOfSelectedItem==1 forKey:@"profileName"];
         [self.defaults setObject:values forKey:@"options"];
         if (index==NSNotFound) [self.defaults setObject:values forKey:@"custom"];
         [self.defaults setBool:self.autoOpen.state forKey:@"openAfterSave"];
@@ -216,7 +238,7 @@
     self.preview.autoScales=YES;
     [self pageChanged:nil];
     self.resultURL=url;
-    self.openButton.enabled=self.folderButton.enabled=YES;
+    self.exportButton.enabled=self.openButton.enabled=self.folderButton.enabled=YES;
     self.destinationLabel.toolTip=self.destinationLabel.stringValue=url.path;
     return YES;
 }
@@ -246,8 +268,7 @@
     NSSavePanel *panel=[NSSavePanel savePanel];
     panel.title=@"Scan als PDF speichern"; panel.allowedContentTypes=@[UTTypePDF];
     panel.canCreateDirectories=YES;
-    NSDateFormatter *date=[NSDateFormatter new]; date.dateFormat=@"yyyy-MM-dd_HH-mm-ss";
-    panel.nameFieldStringValue=[NSString stringWithFormat:@"Scan_%@.pdf",[date stringFromDate:NSDate.date]];
+    panel.nameFieldStringValue=[self suggestedName];
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
         if (response==NSModalResponseOK) { self.destination=panel.URL; [self runScan]; }
     }];
@@ -276,6 +297,7 @@
         @"--paper-cleanup",self.paperCleanup.state==NSControlStateValueOn?@"on":@"off",
         @"--edge-cleanup",self.edgeCleanup.state==NSControlStateValueOn?@"on":@"off"];
     NSPipe *pipe=[NSPipe pipe]; task.standardOutput=pipe; task.standardError=pipe;
+    [self setExportEnabled:NO];
     self.logButton.title=@"Protokoll";
     self.importButton.enabled=self.profile.enabled=self.autoOpen.enabled=NO;
     self.guide.hidden=YES; self.preview.hidden=NO;
@@ -351,6 +373,7 @@
 }
 - (void)endJob {
     self.saving=NO;
+    [self setExportEnabled:YES];
     self.importButton.enabled=self.profile.enabled=self.autoOpen.enabled=YES;
     if (self.resultURL && self.preview) [self displayFile:self.resultURL];
     self.startButton.enabled=YES;
@@ -388,17 +411,65 @@
         self.statusLabel.stringValue=[NSString stringWithFormat:@"%@ · %@ im Teil-PDF",self.problem?:(self.cancelling?@"Abgebrochen":@"Scanfehler"),count];
         [self endJob]; return;
     }
+    [self saveInput:pdf imported:NO];
+}
+- (NSString *)suggestedName {
+    return suggestName(self.naming.indexOfSelectedItem,self.profile.titleOfSelectedItem,NSDate.date,NSUUID.UUID.UUIDString);
+}
+- (void)setExportEnabled:(BOOL)enabled {
+    self.ocr.enabled=self.skipBlank.enabled=self.compact.enabled=self.naming.enabled=enabled;
+    self.exportButton.enabled=enabled && self.resultURL!=nil;
+}
+- (void)exportCopy:(id)sender {
+    (void)sender;
+    if (self.task || self.saving || !self.resultURL) return;
+    NSSavePanel *panel=NSSavePanel.savePanel;
+    panel.title=@"PDF als Kopie sichern";
+    panel.message=@"Für gescannte Dokumente bis 100 Seiten. Die PDF-Ausgabe kann Formulare, Links und Signaturen entfernen. Mit Komprimierung werden Seiten zu Bildern. Für durchsuchbaren Text zusätzlich OCR wählen.";
+    panel.allowedContentTypes=@[UTTypePDF];
+    panel.nameFieldStringValue=[self suggestedName];
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
+        if (response!=NSModalResponseOK) return;
+        NSURL *source=self.resultURL;
+        if ([panel.URL.URLByResolvingSymlinksInPath.path caseInsensitiveCompare:source.URLByResolvingSymlinksInPath.path]==NSOrderedSame) {
+            self.statusLabel.stringValue=@"Bitte einen anderen Dateinamen für die Kopie wählen."; return;
+        }
+        self.destination=panel.URL;
+        [self saveInput:source imported:YES];
+    }];
+}
+- (void)saveInput:(NSURL *)pdf imported:(BOOL)imported {
+    ExportOptions options={self.ocr.state==1,self.skipBlank.state==1,self.compact.state==1};
     self.saving=YES;
+    [self setExportEnabled:NO];
+    self.startButton.enabled=self.importButton.enabled=self.profile.enabled=self.autoOpen.enabled=NO;
+    self.dpiChoice.enabled=self.modeChoice.enabled=self.paperCleanup.enabled=self.edgeCleanup.enabled=NO;
+    self.progress.hidden=NO; [self.progress startAnimation:nil];
     self.statusLabel.stringValue=@"PDF wird gespeichert …";
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
         NSError *error=nil;
-        BOOL saved=[self publish:pdf error:&error];
+        NSUInteger skipped=0;
+        NSFileManager *fm=NSFileManager.defaultManager;
+        NSURL *folder=[fm.temporaryDirectory URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+        NSURL *output=[folder URLByAppendingPathComponent:@"export.pdf"];
+        BOOL ready=[fm createDirectoryAtURL:folder withIntermediateDirectories:NO attributes:@{NSFilePosixPermissions:@0700} error:&error];
+        NSURL *processed=ready?processPDF(pdf,output,options,&skipped,^(NSUInteger index,NSUInteger total) {
+            dispatch_async(dispatch_get_main_queue(),^{
+                self.statusLabel.stringValue=[NSString stringWithFormat:@"PDF wird verarbeitet · Seite %lu von %lu",(unsigned long)index,(unsigned long)total];
+            });
+        }):nil;
+        BOOL saved=processed && [self publish:processed error:&error];
+        NSUInteger count=saved?[[[PDFDocument alloc] initWithURL:processed] pageCount]:0;
+        if (ready) [fm removeItemAtURL:folder error:NULL];
         dispatch_async(dispatch_get_main_queue(),^{
             if (saved) {
                 self.resultURL=self.destination;
-                self.statusLabel.stringValue=[count stringByAppendingString:@" als PDF gespeichert."];
+                self.statusLabel.stringValue=[NSString stringWithFormat:@"%lu Seite%@ gespeichert.%@",(unsigned long)count,count==1?@"":@"n",
+                    skipped?[NSString stringWithFormat:@" %lu leere ausgelassen.",(unsigned long)skipped]:@""];
             } else {
-                self.statusLabel.stringValue=@"Speichern fehlgeschlagen. Arbeitskopie über „PDF öffnen“ verfügbar.";
+                if (!processed && skipped && skipped==[[[PDFDocument alloc] initWithURL:pdf] pageCount])
+                    self.statusLabel.stringValue=@"Alle Seiten erscheinen leer. Original erhalten. Filter ausschalten und Kopie sichern.";
+                else self.statusLabel.stringValue=imported?@"Export fehlgeschlagen. Schutz, Seitenzahl und Ziel prüfen.":@"PDF-Ausgabe fehlgeschlagen. Arbeitskopie über „PDF öffnen“ verfügbar.";
                 self.statusLabel.toolTip=error.localizedDescription;
             }
             [self endJob];
@@ -483,6 +554,7 @@ int main(int argc,const char **argv) {
             puts("App self-test passed: bundled backend, new PDF save, replacement, failed-save preservation, late cancellation, page mismatch, empty feeder, background save.");return 0;
         }
         NSApplication *app=NSApplication.sharedApplication;
+        if (argc==2 && !strcmp(argv[1],"--export-test")) return exportTests();
         [app setActivationPolicy:NSApplicationActivationPolicyRegular];
         __attribute__((objc_precise_lifetime)) ScanApp *delegate=[ScanApp new]; app.delegate=delegate;
         delegate.defaults=NSUserDefaults.standardUserDefaults;
@@ -496,13 +568,21 @@ int main(int argc,const char **argv) {
             [delegate.profile selectItemAtIndex:3]; [delegate applyProfile:delegate.profile];
             if (delegate.dpiChoice.selectedItem.tag!=600 || delegate.paperCleanup.state ||
                 delegate.edgeCleanup.state || delegate.modeChoice.indexOfSelectedItem!=1) return 3;
+            delegate.ocr.state=delegate.skipBlank.state=delegate.compact.state=NSControlStateValueOn;
+            [delegate.naming selectItemAtIndex:0];
             delegate.autoOpen.state=NSControlStateValueOn;
             [delegate settingsChanged:delegate.autoOpen];
             [delegate setOptions:delegate.profiles.firstObject]; delegate.autoOpen.state=0;
+            delegate.ocr.state=delegate.skipBlank.state=delegate.compact.state=0;
+            [delegate.naming selectItemAtIndex:1];
             [delegate restoreSettings];
+            if (!delegate.ocr.state || !delegate.skipBlank.state || !delegate.compact.state ||
+                delegate.naming.indexOfSelectedItem!=0) return 11;
             if (delegate.profile.indexOfSelectedItem!=3 || !delegate.autoOpen.state) return 4;
             [delegate.defaults removePersistentDomainForName:suite];
             [delegate restoreSettings];
+            if (delegate.ocr.state || delegate.skipBlank.state || delegate.compact.state ||
+                delegate.naming.indexOfSelectedItem!=1) return 12;
             if (testUI) {
                 for (NSInteger i=0;i<5;i++) {
                     [delegate.profile selectItemAtIndex:i]; [delegate applyProfile:delegate.profile];
@@ -528,13 +608,26 @@ int main(int argc,const char **argv) {
                 if (![delegate.counter.stringValue isEqual:@"2 von 2"] || delegate.next.enabled) return 9;
                 [delegate turn:delegate.previous];
                 if (![delegate.counter.stringValue isEqual:@"1 von 2"] || delegate.previous.enabled) return 10;
-                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.25]];
+                NSData *initial=[NSData dataWithContentsOfURL:file];
+                delegate.skipBlank.state=1;
+                delegate.destination=[file URLByAppendingPathExtension:@"pdf"];
+                [delegate saveInput:file imported:YES];
+                NSDate *limit=[NSDate dateWithTimeIntervalSinceNow:10];
+                while (delegate.saving && limit.timeIntervalSinceNow>0)
+                    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.03]];
+                if (delegate.saving || ![delegate.resultURL isEqual:delegate.destination] ||
+                    ![initial isEqual:[NSData dataWithContentsOfURL:file]] || delegate.preview.document.pageCount!=2 ||
+                    !delegate.exportButton.enabled || !delegate.startButton.enabled) return 13;
+                [NSFileManager.defaultManager removeItemAtURL:delegate.destination error:NULL];
                 [NSFileManager.defaultManager removeItemAtURL:file error:NULL];
-                puts("UI tests passed: profiles, saved options, custom preset, two-page PDF navigation.");
+                puts("UI tests passed: profiles, saved options, custom preset, two-page PDF navigation, background copy export.");
                 return 0;
             }
             if (getenv("PREVIEW_DARK")) {
                 [delegate.profile selectItemAtIndex:3]; [delegate applyProfile:nil];
+            } else {
+                [delegate.profile selectItemAtIndex:1]; [delegate applyProfile:nil];
+                delegate.ocr.state=delegate.skipBlank.state=delegate.compact.state=1;
             }
             [NSApp activateIgnoringOtherApps:YES];
             [delegate.window makeKeyAndOrderFront:nil];

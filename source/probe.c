@@ -195,7 +195,7 @@ int main(int argc,char **argv) {
     if (argc>1 && !open_interface && !query) {
         fprintf(stderr,"Usage: %s [--open | --inquiry | --session-inquiry | --session-config | --scan-one NEW_DIRECTORY | --scan-stack NEW_DIRECTORY]\n",argv[0]); return 2;
     }
-    puts("Alaris S2050 USB prototype v0.14.0 — experimental, not an ICA scanner driver");
+    puts("Alaris S2050 USB prototype v0.15.0 — experimental, not an ICA scanner driver");
     if (query>=4) {
         if (!*scan_directory || strlen(scan_directory)>PATH_MAX-64 || mkdir(scan_directory,0700)) {
             perror("Create new scan directory (must not already exist)"); return 1;

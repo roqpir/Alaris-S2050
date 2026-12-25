@@ -1,17 +1,17 @@
 <div align="center">
   <img src="source/app/AppIcon.png" width="94" alt="">
   <h1>S2050 Scan</h1>
-  <p><strong>Vom Papierstapel zum PDF auf dem Mac.</strong><br>
+  <p><strong>Vom Papierstapel zum durchsuchbaren PDF auf dem Mac.</strong><br>
   Für den Kodak Alaris S2050 über USB · macOS 14+ · Apple Silicon und Intel</p>
-  <p><a href="https://github.com/roqpir/Alaris-S2050/releases/download/v0.14.0/S2050-Scan-0.14.0-macOS.zip"><strong>↓ Mac-App herunterladen · v0.14.0</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/roqpir/Alaris-S2050/releases/tag/v0.14.0">Versionshinweise</a> &nbsp; · &nbsp;
+  <p><a href="https://github.com/roqpir/Alaris-S2050/releases/download/v0.15.0/S2050-Scan-0.15.0-macOS.zip"><strong>↓ Mac-App herunterladen · v0.15.0</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/roqpir/Alaris-S2050/releases/tag/v0.15.0">Versionshinweise</a> &nbsp; · &nbsp;
   <a href="source/README.md">Handbuch</a></p>
-  <img src="docs/scan.png" width="792" alt="S2050 Scan im hellen Modus mit dem Profil Schnell und der integrierten Kurzanleitung">
+  <img src="docs/scan.png" width="792" alt="S2050 Scan im hellen Modus mit dem Profil Dokument, OCR, Leerseitenfilter und Komprimierung">
 </div>
 
 S2050 Scan fasst bis zu **100 A4-Vorderseiten** in einem PDF zusammen. Die App spricht den Scanner direkt per USB an und verarbeitet die Bilder lokal. Du brauchst weder ein Konto noch eine zusätzliche Scannerbibliothek.
 
-> **Entwicklungsstand** · Unabhängiges, experimentelles Projekt. Der Stapelscan wurde mit v0.11 am Gerät bestätigt. Für v0.14.0 wurden Softwaretests mit simulierten Übertragungen und lokalen PDFs durchgeführt. Ein neuer Gerätetest steht aus, insbesondere für Farbe und 300/600 dpi. Duplex und Texterkennung sind derzeit nicht verfügbar.
+> **Entwicklungsstand** · Unabhängiges, experimentelles Projekt. Der Stapelscan wurde mit v0.11 am Gerät bestätigt. Für v0.15.0 wurden Softwaretests mit simulierten Übertragungen und lokalen PDFs durchgeführt. Ein neuer Gerätetest steht aus, insbesondere für Farbe und 300/600 dpi. Der Scannerbetrieb ist auf die Vorderseite beschränkt.
 
 ## In drei Schritten zum ersten PDF
 
@@ -19,7 +19,20 @@ S2050 Scan fasst bis zu **100 A4-Vorderseiten** in einem PDF zusammen. Die App s
 2. **Verbinden.** S2050 einschalten, per USB anschließen und andere Scanprogramme schließen. A4-Blätter einlegen und ein Profil wählen. Für Briefe empfiehlt sich „Dokument“.
 3. **Scannen.** „Scan starten“ drücken, Dateinamen und Ziel wählen. Sobald der Einzug leer ist, erstellt die App das PDF. In der Vorschau kannst du die Seiten durchblättern.
 
-**Gerade kein Scanner zur Hand?** Über „PDF laden …“ kannst du ein vorhandenes PDF ansehen. Die Datei bleibt unverändert. Das Fragezeichen öffnet die Einrichtungshilfe.
+## Neu in 0.15 · PDF-Ausgabe
+
+**Ohne Scanner ausprobieren** · „PDF laden …“ wählen, einen vorhandenen Scan öffnen, die gewünschten Optionen aktivieren und „Kopie sichern …“ anklicken. Zum Prüfen der OCR die Kopie in Vorschau öffnen und mit ⌘F nach einem Wort suchen.
+
+| Funktion | So arbeitet die App |
+| --- | --- |
+| **Text erkennen (OCR)** | Apple Vision erkennt Deutsch und Englisch auf dem Mac. Eine unsichtbare Textebene macht Bildseiten durchsuchbar. Namen und Zahlen können Erkennungsfehler enthalten. |
+| **Automatischer Dateiname** | Datum, Uhrzeit, Profil und eine kurze ID ergeben beispielsweise `2026-12-25_14-30-02_Dokument_3FB8A621.pdf`. Der Vorschlag bleibt editierbar. Alternativ gibt es „Scan + Zeit“. |
+| **Leere Seiten auslassen** | Fast weiße Seiten können entfallen. Bei sehr blassen Vorlagen das Ergebnis prüfen. Wenn alle Seiten leer erscheinen, bleibt das Ziel unverändert. |
+| **PDF komprimieren** | JPEG mit ca. 200 dpi spart bei vielen Bildscans Platz. Die Komprimierung ist verlustbehaftet. Für feine Details oder Fotos ausgeschaltet lassen. |
+
+Die drei Verarbeitungsschalter sind anfangs aus. Die App merkt sich deine Auswahl unabhängig vom Scanprofil. Der Export läuft seitenweise im Hintergrund. Das vollständige PDF eines neuen Scans bleibt zusätzlich im Arbeitsordner erhalten.
+
+> Für unverschlüsselte Scan-PDFs bis 100 Seiten. Beim erneuten Export können Formulare, Links und Signaturen verloren gehen. Komprimierung wandelt Seiten in Bilder um. Für durchsuchbare Kopien zusätzlich OCR aktivieren. Originale aufbewahren.
 
 ## Welche Einstellung passt?
 
@@ -58,6 +71,7 @@ sh build-app.sh
 app="dist/S2050 Scan.app/Contents/MacOS/S2050Scan"
 "$app" --self-test
 "$app" --ui-test
+"$app" --export-test
 ```
 
 [Terminal und Optionen](source/README.md#terminal) · [USB-Protokoll und Hardwaretests](source/PROTOKOLL.md) · [MIT-Lizenz](LICENSE)
